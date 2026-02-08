@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ monitor.name }} - StatusPing{% endblock %}
+{% block content %}
+<div class="detail-header">
+    <div>
+        <h2>
+            <span class="status-dot {% if monitor.current_status == 'up' %}dot-green{% elif monitor.current_status == 'down' %}dot-red{% else %}dot-yellow{% endif %}"></span>
+            {{ monitor.name }}
+        </h2>
+        <p class="detail-meta">{{ monitor.monitor_type | upper }} &middot; {{ monitor.url or (monitor.host ~ ':' ~ (monitor.port or '')) }} &middot; Every {{ monitor.interval_seconds }}s</p>
+    </div>
+    <div>
+        <a href="/monitors/{{ monitor.id }}/edit" class="btn btn-outline">Edit</a>
+        <a href="/dashboard" class="btn btn-outline">Back</a>
+    </div>
+</div>
+
+<div class="stats-bar">
+    <div class="stat"><span class="stat-num">{{ uptime_pct }}%</span><span class="stat-label">Uptime (90d)</span></div>
+    <div class="stat"><span class="stat-num">{{ monitor.current_status | upper }}</span><span class="stat-label">Current Status</span></div>
+    <div class="stat"><span class="stat-num">{{ checks[0].response_time_ms | round(0) if checks and checks[0].response_time_ms else '-' }}ms</span><span class="stat-label">Last Response</span></div>
+</div>
+
+<div class="chart-container">
+    <h3>Response Time (last 24h)</h3>
+    <canvas id="responseChart" height="200"></canvas>
+</div>
+
+<h3>Recent Checks</h3>
+<div class="checks-table">
+    <table>
+        <thead><tr><th>Time</th><th>Status</th><th>Response</th><th>Code</th><th>Error</th></tr></thead>
+        <tbody>
+        {% for check in checks %}
+        <tr>
+            <td>{{ check.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td><span class="badge {% if check.status == 'up' %}badge-green{% elif check.status == 'down' %}badge-red{% else %}badge-yellow{% endif %}">{{ check.status | upper }}</span></td>
+            <td>{{ check.response_time_ms | round(0) if check.response_time_ms else '-' }}ms</td>
+            <td>{{ check.status_code or '-' }}</td>
+            <td class="error-cell">{{ check.error_message or '' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if incidents %}
+<h3>Incidents</h3>
+<div class="incidents-list">
+    {% for inc in incidents %}
+    <div class="incident-row">
+        <span class="badge {% if inc.status == 'resolved' %}badge-green{% else %}badge-red{% endif %}">{{ inc.status }}</span>
+        <strong>{{ inc.title }}</strong>
+        <span class="incident-date">{{ inc.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+        {% if inc.status != 'resolved' %}
+        <form method="post" action="/incidents/{{ inc.id }}/resolve" style="display:inline">
+            <button class="btn btn-sm btn-outline">Resolve</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<script>
+const checks = {{ checks | tojson }};
+if (document.getElementById('responseChart') && checks.length > 0) {
+    drawResponseChart('responseChart', checks.filter(c => c.response_time_ms).reverse().slice(-50));
+}
+</script>
+{% endblock %}

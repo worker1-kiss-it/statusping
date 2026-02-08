@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Settings - StatusPing{% endblock %}
+{% block content %}
+<h2>Settings</h2>
+
+<section class="settings-section">
+    <h3>Plan: {{ user.plan | upper }}</h3>
+    {% if user.plan == 'free' %}
+    <div class="plan-upgrade">
+        <form method="post" action="/billing/checkout" style="display:inline">
+            <input type="hidden" name="plan" value="starter">
+            <button class="btn btn-primary">Upgrade to Starter ($5/mo)</button>
+        </form>
+        <form method="post" action="/billing/checkout" style="display:inline">
+            <input type="hidden" name="plan" value="pro">
+            <button class="btn btn-outline">Upgrade to Pro ($15/mo)</button>
+        </form>
+    </div>
+    {% endif %}
+</section>
+
+<section class="settings-section">
+    <h3>API Key</h3>
+    {% if user.plan == 'pro' %}
+    <code class="api-key">{{ user.api_key }}</code>
+    <p class="text-muted">Use header: <code>X-API-Key: {{ user.api_key }}</code></p>
+    {% else %}
+    <p class="text-muted">API access requires Pro plan.</p>
+    {% endif %}
+</section>
+
+<section class="settings-section">
+    <h3>Status Page</h3>
+    <form method="post" action="/settings/status-page">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Slug</label>
+                <input type="text" name="slug" value="{{ user.status_page_slug or '' }}" required>
+                <small>Public URL: /status/{{ user.status_page_slug or 'your-slug' }}</small>
+            </div>
+            <div class="form-group">
+                <label>Page Title</label>
+                <input type="text" name="title" value="{{ user.status_page_title or 'Status' }}">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+</section>
+
+<section class="settings-section">
+    <h3>Alert Channels</h3>
+    {% for ch in channels %}
+    <div class="alert-channel-row">
+        <span class="badge">{{ ch.channel_type }}</span>
+        <span>{{ ch.config_json }}</span>
+        <form method="post" action="/settings/alert-channel/{{ ch.id }}/delete" style="display:inline">
+            <button class="btn btn-sm btn-danger">Remove</button>
+        </form>
+    </div>
+    {% endfor %}
+    <h4>Add Alert Channel</h4>
+    <form method="post" action="/settings/alert-channel">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Type</label>
+                <select name="channel_type">
+                    <option value="email">Email</option>
+                    <option value="telegram">Telegram</option>
+                    <option value="webhook">Webhook</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Value (email / chat_id / URL)</label>
+                <input type="text" name="config_value" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label><input type="checkbox" name="alert_on_down" value="true" checked> Alert on down</label>
+            <label><input type="checkbox" name="alert_on_recovery" value="true" checked> Alert on recovery</label>
+            <label><input type="checkbox" name="alert_on_ssl_expiry" value="true"> Alert on SSL expiry</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Channel</button>
+    </form>
+</section>
+{% endblock %}

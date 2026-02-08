@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - StatusPing{% endblock %}
+{% block content %}
+<div class="dashboard-header">
+    <h2>Dashboard</h2>
+    <div class="dashboard-actions">
+        <a href="/monitors/new" class="btn btn-primary">+ Add Monitor</a>
+        <button class="btn btn-outline" onclick="document.getElementById('incident-modal').style.display='flex'">Report Incident</button>
+    </div>
+</div>
+
+<div class="stats-bar">
+    {% set up_count = monitors|selectattr('current_status', 'equalto', 'up')|list|length %}
+    {% set down_count = monitors|selectattr('current_status', 'equalto', 'down')|list|length %}
+    <div class="stat"><span class="stat-num text-green">{{ up_count }}</span><span class="stat-label">Up</span></div>
+    <div class="stat"><span class="stat-num text-red">{{ down_count }}</span><span class="stat-label">Down</span></div>
+    <div class="stat"><span class="stat-num">{{ monitors|length }}</span><span class="stat-label">Total</span></div>
+</div>
+
+<div class="monitors-list" hx-get="/dashboard" hx-trigger="every 30s" hx-select=".monitors-list" hx-swap="outerHTML">
+    {% for monitor in monitors %}
+    <div class="monitor-row">
+        <div class="monitor-status">
+            <span class="status-dot {% if monitor.current_status == 'up' %}dot-green{% elif monitor.current_status == 'down' %}dot-red{% elif monitor.current_status == 'degraded' %}dot-yellow{% else %}dot-gray{% endif %}"></span>
+        </div>
+        <div class="monitor-info">
+            <a href="/monitors/{{ monitor.id }}" class="monitor-name">{{ monitor.name }}</a>
+            <span class="monitor-meta">{{ monitor.monitor_type | upper }} &middot; {{ monitor.category }} &middot; Every {{ monitor.interval_seconds }}s</span>
+        </div>
+        <div class="monitor-url">{{ monitor.url or (monitor.host ~ ':' ~ monitor.port) if monitor.host else '' }}</div>
+        <div class="monitor-actions">
+            <a href="/monitors/{{ monitor.id }}/edit" class="btn btn-sm btn-outline">Edit</a>
+            <form method="post" action="/monitors/{{ monitor.id }}/delete" style="display:inline" onsubmit="return confirm('Delete this monitor?')">
+                <button class="btn btn-sm btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No monitors yet. <a href="/monitors/new">Create your first monitor</a></p>
+    </div>
+    {% endfor %}
+</div>
+
+<div id="incident-modal" class="modal" style="display:none">
+    <div class="modal-content">
+        <h3>Report Incident</h3>
+        <form method="post" action="/incidents/create">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" name="title" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Related Monitor (optional)</label>
+                <select name="monitor_id">
+                    <option value="">None</option>
+                    {% for m in monitors %}
+                    <option value="{{ m.id }}">{{ m.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Create</button>
+                <button type="button" class="btn btn-outline" onclick="this.closest('.modal').style.display='none'">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

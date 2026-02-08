@@ -1,0 +1,5 @@
+<div class="uptime-bar">
+    {% for day in days %}
+    <div class="uptime-day {% if day.pct < 0 %}day-nodata{% elif day.pct >= 99 %}day-green{% elif day.pct >= 95 %}day-yellow{% else %}day-red{% endif %}" title="{{ day.date }}: {% if day.pct < 0 %}No data{% else %}{{ day.pct | round(1) }}%{% endif %}"></div>
+    {% endfor %}
+</div>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_user.status_page_title }} - Status</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="status-page-body">
+    <div class="status-page">
+        <header class="status-header">
+            <h1>{{ page_user.status_page_title }}</h1>
+            <div class="overall-status {% if overall == 'operational' %}status-operational{% elif overall == 'degraded' %}status-degraded{% else %}status-outage{% endif %}">
+                {% if overall == 'operational' %}
+                    ✅ All Systems Operational
+                {% elif overall == 'degraded' %}
+                    ⚠️ Some Systems Degraded
+                {% else %}
+                    ❌ Major Outage Detected
+                {% endif %}
+            </div>
+        </header>
+
+        {% for category, monitors in categories.items() %}
+        <section class="status-category">
+            <h2>{{ category }}</h2>
+            {% for monitor in monitors %}
+            <div class="status-monitor">
+                <div class="status-monitor-header">
+                    <span class="status-dot {% if monitor.current_status == 'up' %}dot-green{% elif monitor.current_status == 'down' %}dot-red{% elif monitor.current_status == 'degraded' %}dot-yellow{% else %}dot-gray{% endif %}"></span>
+                    <span class="status-monitor-name">{{ monitor.name }}</span>
+                    <span class="status-monitor-uptime">{{ uptime_data[monitor.id].overall }}% uptime</span>
+                </div>
+                <div class="uptime-bar">
+                    {% for day in uptime_data[monitor.id].days %}
+                    <div class="uptime-day {% if day.pct < 0 %}day-nodata{% elif day.pct >= 99 %}day-green{% elif day.pct >= 95 %}day-yellow{% else %}day-red{% endif %}" title="{{ day.date }}: {% if day.pct < 0 %}No data{% else %}{{ day.pct | round(1) }}%{% endif %}"></div>
+                    {% endfor %}
+                </div>
+                <div class="uptime-bar-labels"><span>90 days ago</span><span>Today</span></div>
+            </div>
+            {% endfor %}
+        </section>
+        {% endfor %}
+
+        {% if incidents %}
+        <section class="status-incidents">
+            <h2>Incident History</h2>
+            {% for inc in incidents %}
+            <div class="incident-item">
+                <div class="incident-header">
+                    <span class="badge {% if inc.status == 'resolved' %}badge-green{% else %}badge-red{% endif %}">{{ inc.status }}</span>
+                    <strong>{{ inc.title }}</strong>
+                    <span class="incident-date">{{ inc.created_at.strftime('%b %d, %Y %H:%M UTC') }}</span>
+                </div>
+                {% if inc.description %}<p class="incident-desc">{{ inc.description }}</p>{% endif %}
+                {% if inc.resolved_at %}<p class="incident-resolved">Resolved: {{ inc.resolved_at.strftime('%b %d, %Y %H:%M UTC') }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        <section class="status-subscribe">
+            <h3>Subscribe to Updates</h3>
+            <form method="post" action="/status/{{ page_user.status_page_slug }}/subscribe" class="subscribe-form">
+                <input type="email" name="email" placeholder="your@email.com" required>
+                <button type="submit" class="btn btn-primary">Subscribe</button>
+            </form>
+            {% if request.query_params.get('subscribed') %}
+            <p class="text-green">Subscribed successfully!</p>
+            {% endif %}
+        </section>
+
+        <footer class="status-footer">
+            Powered by <a href="/">StatusPing</a>
+        </footer>
+    </div>
+</body>
+</html>

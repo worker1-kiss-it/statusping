@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}StatusPing - Uptime Monitoring & Status Pages{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Monitor Everything.<br>Know Instantly.</h1>
+    <p class="hero-sub">Uptime monitoring, beautiful status pages, and instant alerts. Know when your services go down before your users do.</p>
+    <div class="hero-actions">
+        <a href="/register" class="btn btn-primary btn-lg">Start Free</a>
+        <a href="#features" class="btn btn-outline btn-lg">See Features</a>
+    </div>
+</section>
+
+<section id="features" class="features-grid">
+    <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3>HTTP, TCP, SSL & More</h3>
+        <p>Monitor HTTP endpoints, TCP ports, SSL certificates, keyword presence, JSON field values, and custom status codes.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>30-Second Checks</h3>
+        <p>Check your services every 30 seconds. Know about downtime within a minute, not an hour.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">📣</div>
+        <h3>Instant Alerts</h3>
+        <p>Get notified via email, Telegram, or webhook the moment something goes wrong&mdash;and when it recovers.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Beautiful Status Pages</h3>
+        <p>Give your users a professional public status page with 90-day uptime history and incident tracking.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🔐</div>
+        <h3>API Access</h3>
+        <p>Manage monitors programmatically with our REST API. Integrate with your CI/CD pipeline.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>Simple Pricing</h3>
+        <p>Start free with 3 monitors. Scale up as you grow. No hidden fees.</p>
+    </div>
+</section>
+
+<section id="pricing" class="pricing-section">
+    <h2>Simple, Transparent Pricing</h2>
+    <div class="pricing-grid">
+        <div class="pricing-card">
+            <h3>Free</h3>
+            <div class="price">$0<span>/mo</span></div>
+            <ul>
+                <li>3 monitors</li>
+                <li>5-minute intervals</li>
+                <li>Basic status page</li>
+                <li>Email alerts</li>
+            </ul>
+            <a href="/register" class="btn btn-outline">Get Started</a>
+        </div>
+        <div class="pricing-card featured">
+            <div class="badge">Popular</div>
+            <h3>Starter</h3>
+            <div class="price">$5<span>/mo</span></div>
+            <ul>
+                <li>15 monitors</li>
+                <li>1-minute intervals</li>
+                <li>Custom domain</li>
+                <li>All alert channels</li>
+            </ul>
+            <a href="/register" class="btn btn-primary">Start Free Trial</a>
+        </div>
+        <div class="pricing-card">
+            <h3>Pro</h3>
+            <div class="price">$15<span>/mo</span></div>
+            <ul>
+                <li>50 monitors</li>
+                <li>30-second intervals</li>
+                <li>API access</li>
+                <li>Custom actions</li>
+            </ul>
+            <a href="/register" class="btn btn-outline">Start Free Trial</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
